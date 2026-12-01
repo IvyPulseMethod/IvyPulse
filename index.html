@@ -223,6 +223,12 @@ a:hover { text-decoration-thickness: 2px; }
   .beyond { grid-template-columns: minmax(0, 1fr); }
   .beyond img { max-width: 260px; }
 }
+.viz { grid-column: 1 / -1; border-top: 1px solid var(--line); padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 12px; }
+.viz-label { color: var(--muted); font-size: 0.9375rem; }
+.viz-frame { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.viz-frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
+.viz-links { margin-top: 4px; }
+@media (max-width: 700px) { .viz { display: none; } }
 .site-footer { border-top: 1px solid var(--line); padding: 24px 0 40px; color: var(--muted); font-size: 0.9375rem; }
 .site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
 
@@ -279,24 +285,29 @@ a:hover { text-decoration-thickness: 2px; }
               <div><dt>Tool</dt><dd>Tableau</dd></div>
               <div><dt>Data source</dt><dd>CMS Care Compare</dd></div>
               <div><dt>Methods</dt><dd>CMS overall star ratings, risk-standardized mortality and readmission measures, performance categories against the national rate, missing-data transparency</dd></div>
-              <div><dt>Team</dt><dd>2 people</dd></div>
+              <div><dt>Team</dt><dd>Individual project</dd></div>
             </dl>
           </div>
           <div class="story">
-            <h3>Hospital Choice Dashboard</h3>
-            <p>Compares acute care hospitals with the national rate on safety, mortality, and readmissions, so a reader can see how a hospital performs without knowing the measures.</p>
+            <h3>Hospital Quality Finder</h3>
+            <p>Compares hospitals with the national rate on safety, mortality, and readmissions, so a reader can see how a hospital performs without knowing the measures. Every state is included, so readers can pick the states they want to compare, along with ownership type.</p>
             <ul class="figures">
-              <li><b>952</b><span>acute care hospitals</span></li>
-              <li><b>5</b><span>states</span></li>
+              <li><b>All</b><span>states, compared your way</span></li>
               <li><b>3</b><span>quality measure groups</span></li>
             </ul>
-            <p class="takeaway">Key takeaway: a reader can see whether a hospital is better than, the same as, or worse than the national rate on mortality, a category CMS does not publish.</p>
+            <p class="takeaway">Key takeaway: CMS reports how each hospital’s mortality measures compare with the national rate, one measure at a time. The dashboard condenses those results into one Better / Same / Worse label, so readers can compare hospitals on mortality at a glance.</p>
             <ul class="points">
               <li>Defines a mortality performance category where CMS provides none, with explicit rules for better, same, and worse than the national rate.</li>
               <li>Reports results in plain language.</li>
               <li>Shows hospitals with no result instead of dropping them.</li>
             </ul>
-            <div class="slot"><strong>Placeholder: live Tableau dashboard</strong>The interactive dashboard, or a screenshot that links to it, goes here.</div>
+            <p class="viz-links"><a class="button" href="https://public.tableau.com/app/profile/jennifer.gideon/viz/HospitalQualityFinderCompareHospitalsStatesOwnership/HospitalDashboard" target="_blank" rel="noopener">Open the dashboard in Tableau Public<span class="vh"> (opens in a new tab)</span></a></p>
+          </div>
+          <div class="viz" data-w="1400" data-h="1650">
+            <p class="viz-label">Live dashboard. Choose the states you want to compare and explore the results.</p>
+            <div class="viz-frame">
+              <iframe src="https://public.tableau.com/views/HospitalQualityFinderCompareHospitalsStatesOwnership/HospitalDashboard?:embed=y&amp;:showVizHome=no&amp;:display_count=no&amp;:language=en-US" title="Hospital Quality Finder, interactive Tableau dashboard" loading="lazy" allowfullscreen></iframe>
+            </div>
           </div>
         </li>
 
@@ -352,7 +363,6 @@ a:hover { text-decoration-thickness: 2px; }
 <footer class="site-footer">
   <div class="wrap">
     <p>IVYPulse. Dashboards and research by Jennifer Gideon.</p>
-    <p>Prototype. Dashed boxes mark content still to add.</p>
   </div>
 </footer>
 
@@ -375,6 +385,21 @@ a:hover { text-decoration-thickness: 2px; }
   });
   if (mq && mq.addEventListener) mq.addEventListener('change', label);
   label();
+})();
+</script>
+<script>
+(function () {
+  var v = document.querySelector('.viz');
+  if (!v) return;
+  var f = v.querySelector('.viz-frame'), i = f.querySelector('iframe');
+  var w = +v.getAttribute('data-w'), h = +v.getAttribute('data-h');
+  i.style.width = w + 'px'; i.style.height = h + 'px';
+  function fit() {
+    var s = Math.min(1, f.clientWidth / w);
+    i.style.transform = 'scale(' + s + ')';
+    f.style.height = Math.round(h * s) + 'px';
+  }
+  fit(); window.addEventListener('resize', fit);
 })();
 </script>
 </body>

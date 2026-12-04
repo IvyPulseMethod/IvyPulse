@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medicaid Expansion and Black Maternal Health</title>
+<meta name="description" content="Interactive dashboard: Medicaid expansion in Oklahoma and Missouri and racial disparities in preterm birth and prenatal care, 2016–2024.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem('ivypulse-theme');
+    if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+  } catch (e) {}
+})();
+</script>
+<style>
+/* Layout idea: a left-aligned ledger. Each project is a row: a narrow facts column
+   (type, status, tool, source) beside a wide column with the story and a preview slot. */
+:root {
+  --bg: #F2F5F1;
+  --surface: #FFFFFF;
+  --ink: #13201A;
+  --muted: #4A5C53;
+  --line: #CFD9D1;
+  --ivy: #1E5A41;
+  --ivy-soft: #DCEBE2;
+  --pulse: #B4233F;
+  --on-ivy: #FFFFFF;
+  --font-display: "Bricolage Grotesque", "Trebuchet MS", "Segoe UI", sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --wrap: 1080px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F1A15;
+    --surface: #17251E;
+    --ink: #E6EEE8;
+    --muted: #A3B5AA;
+    --line: #2C3F35;
+    --ivy: #7CC79C;
+    --ivy-soft: #1D3328;
+    --pulse: #FF8394;
+    --on-ivy: #0F1A15;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F1A15;
+  --surface: #17251E;
+  --ink: #E6EEE8;
+  --muted: #A3B5AA;
+  --line: #2C3F35;
+  --ivy: #7CC79C;
+  --ivy-soft: #1D3328;
+  --pulse: #FF8394;
+  --on-ivy: #0F1A15;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.12; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+a { color: var(--ivy); text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--pulse); outline-offset: 3px; border-radius: 4px; }
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 20px; }
+
+.skip {
+  position: absolute; left: 16px; top: -60px;
+  background: var(--ivy); color: var(--on-ivy);
+  padding: 10px 16px; border-radius: 6px; font-weight: 600; text-decoration: none; z-index: 10;
+}
+.skip:focus { top: 12px; }
+
+/* Header */
+.site-header { border-bottom: 1px solid var(--line); }
+.site-header .wrap {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px 24px; padding-top: 16px; padding-bottom: 16px;
+}
+.wordmark {
+  font-family: var(--font-display); font-weight: 700; font-size: 1.375rem;
+  color: var(--ink); text-decoration: none; letter-spacing: -0.01em;
+}
+.wordmark span { color: var(--ivy); }
+.site-nav { margin-left: auto; }
+.theme-toggle {
+  font: inherit; font-size: 0.9375rem; font-weight: 500; min-height: 44px; padding: 8px 14px;
+  border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer;
+}
+.theme-toggle:hover { border-color: var(--ivy); }
+.site-nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; padding: 0; }
+.site-nav a { color: var(--ink); text-decoration: none; font-weight: 500; padding: 8px 2px; display: inline-block; }
+.site-nav a:hover { text-decoration: underline; text-decoration-color: var(--ivy); text-decoration-thickness: 2px; }
+
+/* Hero */
+.hero { padding: 56px 0 40px; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.8125rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.hero h1 { font-size: clamp(2.25rem, 6vw, 4rem); font-weight: 700; letter-spacing: -0.025em; margin-top: 14px; max-width: 16ch; }
+.hero .lede { margin-top: 20px; max-width: 60ch; font-size: 1.1875rem; color: var(--muted); }
+.pulse-line { display: block; width: 100%; height: 56px; margin-top: 36px; }
+.pulse-line path { fill: none; stroke: var(--pulse); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.pulse-line line { stroke: var(--line); stroke-width: 1; }
+.pulse-line .trace { opacity: 0.3; }
+.pulse-line .beat { stroke-width: 3; stroke-dasharray: 16 84; stroke-dashoffset: 100; animation: beat 3.2s linear infinite; }
+@keyframes beat { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .pulse-line .trace { opacity: 1; }
+  .pulse-line .beat { display: none; animation: none; }
+}
+
+/* Work section */
+.work { padding: 24px 0 64px; }
+.work > .wrap > h2 { font-size: clamp(1.625rem, 3.4vw, 2.25rem); font-weight: 700; letter-spacing: -0.015em; }
+.work + .work { padding-top: 0; }
+.section-note { margin-top: 10px; color: var(--muted); max-width: 60ch; }
+.section-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 24px; }
+.section-head h2 { font-size: clamp(1.625rem, 3.4vw, 2.25rem); font-weight: 700; letter-spacing: -0.015em; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.filters button {
+  font: inherit; font-weight: 500; font-size: 0.9375rem;
+  padding: 8px 16px; min-height: 44px;
+  border: 1.5px solid var(--ivy); border-radius: 999px;
+  background: transparent; color: var(--ivy); cursor: pointer;
+}
+.filters button:hover { background: var(--ivy-soft); }
+.filters button[aria-pressed="true"] { background: var(--ivy); color: var(--on-ivy); }
+.count { margin-top: 10px; color: var(--muted); font-size: 0.9375rem; }
+
+.projects { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 20px; }
+.project {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  display: grid; grid-template-columns: 240px minmax(0, 1fr);
+}
+.project[hidden] { display: none; }
+.facts { padding: 24px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 16px; }
+.type { font-family: var(--font-mono); font-size: 0.8125rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ivy); font-weight: 500; }
+.status {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 8px;
+  font-size: 0.875rem; font-weight: 600; padding: 4px 12px; border-radius: 999px;
+}
+.status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; }
+.status.done { background: var(--ivy); color: var(--on-ivy); }
+.status.done::before { background: var(--on-ivy); }
+.status.progress { border: 1.5px solid var(--muted); color: var(--ink); }
+.status.progress::before { border: 2px solid var(--muted); width: 9px; height: 9px; }
+.facts dl { margin: 0; display: grid; gap: 12px; }
+.facts dt { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.facts dd { margin: 2px 0 0; font-size: 0.9375rem; line-height: 1.4; }
+
+.story { padding: 24px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.story h3 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; }
+.story p { max-width: 65ch; }
+.figures { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 28px; }
+.figures li { display: flex; flex-direction: column; }
+.figures b { font-family: var(--font-display); font-size: 1.625rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.figures span { font-size: 0.875rem; color: var(--muted); }
+.takeaway { max-width: 65ch; padding: 12px 16px; border-left: 4px solid var(--pulse); background: var(--bg); border-radius: 0 6px 6px 0; font-weight: 600; }
+.takeaway.todo { border-left-style: dashed; border-left-color: var(--line); font-weight: 400; color: var(--muted); }
+.points { margin: 0; padding-left: 1.1em; max-width: 65ch; display: grid; gap: 6px; }
+.slot {
+  border: 2px dashed var(--line); border-radius: 8px; padding: 20px;
+  color: var(--muted); font-size: 0.9375rem; background: var(--bg);
+}
+.slot strong { color: var(--ink); display: block; font-weight: 600; }
+
+/* About */
+.about { border-top: 1px solid var(--line); padding: 56px 0; }
+.about .wrap { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px 56px; }
+.about h2 { font-size: clamp(1.625rem, 3.4vw, 2.25rem); font-weight: 700; letter-spacing: -0.015em; }
+.about p { margin-top: 16px; max-width: 62ch; }
+.tools h3 { font-size: 1.125rem; font-weight: 700; }
+.tools ul { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.tools li { font-family: var(--font-mono); font-size: 0.875rem; padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.tools h3:not(:first-child) { margin-top: 28px; }
+.tools .plain { display: grid; gap: 6px; }
+.tools .plain li { font-family: var(--font-body); font-size: 0.9375rem; padding: 0; border: 0; background: none; overflow-wrap: anywhere; }
+.tools .todo { color: var(--muted); }
+.tools p { margin-top: 10px; font-size: 0.9375rem; }
+
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.teaser { margin-top: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.teaser h3 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; }
+.teaser p { max-width: 65ch; }
+.teaser-meta { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.button { display: inline-block; background: var(--ivy); color: var(--on-ivy); font-weight: 600; text-decoration: none; padding: 10px 18px; border-radius: 999px; min-height: 44px; }
+.button:hover { text-decoration: underline; }
+.page-head { padding: 44px 0 8px; }
+.page-head h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 700; letter-spacing: -0.02em; margin-top: 10px; }
+.page-head p { margin-top: 12px; color: var(--muted); max-width: 60ch; }
+.resume { max-width: 820px; padding-bottom: 64px; }
+.resume section { margin-top: 36px; }
+.resume h2 { font-size: 1.25rem; font-weight: 700; padding-bottom: 8px; border-bottom: 2px solid var(--ivy); }
+.resume .entry { margin-top: 18px; }
+.resume .entry-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; }
+.resume .entry-head span { color: var(--muted); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+.resume ul { margin: 8px 0 0; padding-left: 1.1em; display: grid; gap: 6px; }
+.resume section > p { margin-top: 12px; }
+.resume .contact-line { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 12px; overflow-wrap: anywhere; }
+.about-intro { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 20px; }
+.about-intro img, .beyond img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); }
+.about-intro h3, .beyond h3 { font-size: 1.375rem; font-weight: 700; }
+.about-intro p { margin-top: 10px; }
+.beyond { margin-top: 36px; display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 24px; align-items: start; }
+.beyond p { margin-top: 12px; }
+@media (max-width: 560px) {
+  .about-intro { grid-template-columns: 120px minmax(0, 1fr); gap: 16px; }
+  .beyond { grid-template-columns: minmax(0, 1fr); }
+  .beyond img { max-width: 260px; }
+}
+.site-footer { border-top: 1px solid var(--line); padding: 24px 0 40px; color: var(--muted); font-size: 0.9375rem; }
+.site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+
+@media (max-width: 760px) {
+  .hero { padding: 36px 0 28px; }
+  .project { grid-template-columns: minmax(0, 1fr); }
+  .facts { border-right: 0; border-bottom: 1px solid var(--line); }
+  .facts dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .about .wrap { grid-template-columns: minmax(0, 1fr); }
+}
+/* Capstone dashboard, styled with IVYPulse tokens. Series: Black mothers = burgundy, White mothers = blue. */
+:root { --s0: #B4233F; --s1: #2B6A9B; --good: #1E5A41; --bad: #A8431F; --grid: #E3EAE5; --shade: #E8EEEA; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --s0: #FF8394; --s1: #82B8E3; --good: #7CC79C; --bad: #F2A07E; --grid: #24352C; --shade: #22322A; } }
+:root[data-theme="dark"] { --s0: #FF8394; --s1: #82B8E3; --good: #7CC79C; --bad: #F2A07E; --grid: #24352C; --shade: #22322A; }
+.dash-head { padding: 36px 0 4px; }
+.dash-head .back { font-size: 0.9375rem; font-weight: 500; text-decoration: none; }
+.dash-head .back:hover { text-decoration: underline; }
+.dash-head .eyebrow { margin-top: 22px; }
+.dash-head h1 { font-size: clamp(2rem, 4.6vw, 3rem); font-weight: 700; letter-spacing: -0.02em; margin-top: 10px; max-width: 22ch; }
+.dash-head .sub { margin-top: 12px; max-width: 70ch; color: var(--muted); font-size: 0.9375rem; }
+.dash-lede { margin-top: 18px; font-size: 1.1875rem; max-width: 60ch; }
+.dash-lede b { font-family: var(--font-display); font-variant-numeric: tabular-nums; color: var(--ink); }
+.dash { display: flex; flex-direction: column; gap: 24px; padding-top: 24px; padding-bottom: 64px; }
+.dash h2 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 4px; }
+.dash .sub { color: var(--muted); font-size: 0.9375rem; margin: 0; }
+.dash .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.dash .bar label { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.dash select { font: inherit; font-size: 0.9375rem; font-weight: 500; padding: 8px 14px; min-height: 44px; border-radius: 999px; border: 1.5px solid var(--ivy); background: var(--surface); color: var(--ink); cursor: pointer; }
+.dash .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.dash .card, .dash .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; min-width: 0; }
+.dash .card { display: flex; flex-direction: column; gap: 4px; border-top: 4px solid var(--line); }
+.dash .card.k0 { border-top-color: var(--s0); } .dash .card.k1 { border-top-color: var(--s1); } .dash .card.k2 { border-top-color: var(--ivy); }
+.dash .label { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.dash .big { font-family: var(--font-display); font-weight: 700; font-size: 2.5rem; font-variant-numeric: tabular-nums; line-height: 1.05; color: var(--ink); }
+.dash .delta { font-size: 0.875rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.dash .good { color: var(--good); font-weight: 600; } .dash .badc { color: var(--bad); font-weight: 600; }
+.dash .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+.dash .chart { position: relative; min-height: 280px; width: 100%; }
+.dash .chart.tall { min-height: 360px; }
+.dash .chart svg { display: block; width: 100%; overflow: visible; }
+.dash .chart text { fill: var(--muted); font-size: 11px; font-family: var(--font-body); }
+.dash .chart .domain { stroke: var(--line); }
+.dash .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.875rem; color: var(--muted); margin: 10px 0 10px; }
+.dash .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.dash .sw0 { background: var(--s0); } .dash .sw1 { background: var(--s1); }
+.dash .tip { position: absolute; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 6px 18px -8px rgba(0,0,0,.25); border-radius: 8px; padding: 6px 10px; font-size: 0.8125rem; white-space: nowrap; z-index: 2; }
+.dash .callout { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; margin: 12px 0 4px; padding: 12px 16px; border-left: 4px solid var(--s0); background: var(--bg); border-radius: 0 6px 6px 0; }
+.dash .tablewrap { overflow-x: auto; }
+.dash table { border-collapse: collapse; width: 100%; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.dash th, .dash td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.dash th:first-child, .dash td:first-child, .dash .l { text-align: left; }
+.dash th { font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.dash tr.sig td { font-weight: 600; background: var(--ivy-soft); }
+.dash .note { font-size: 0.875rem; color: var(--muted); margin: 8px 0 0; }
+.dash details { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 20px; color: var(--muted); font-size: 0.9375rem; }
+.dash summary { cursor: pointer; color: var(--ink); font-weight: 600; }
+.dash details ul { margin: 10px 0 0; padding-left: 1.1em; display: grid; gap: 6px; }
+.dash .credit { font-size: 0.875rem; color: var(--muted); }
+@media (max-width: 760px) { .dash .cards { grid-template-columns: minmax(0, 1fr); } .dash .grid2 { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="index.html">IVY<span>Pulse</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="in-progress.html">In progress</a></li>
+        <li><a href="resume.html">Experience &amp; Background</a></li>
+      </ul>
+    </nav>
+    <button type="button" class="theme-toggle" id="theme-toggle">Dark theme</button>
+  </div>
+</header>
+
+<main id="main">
+  <div class="dash-head">
+    <div class="wrap">
+      <a class="back" href="in-progress.html">← Back to work in progress</a>
+      <p class="eyebrow">Capstone dashboard · M.S. Health Data Analytics</p>
+
+    <h1>Medicaid Expansion and Black Maternal Health</h1>
+    <p class="sub">Oklahoma and Missouri (expanded 2021) compared with seven nonexpansion states (AL, FL, KS, MS, SC, TN, TX). Singleton births to non-Hispanic Black and White mothers, CDC WONDER Natality, 2016–2024.</p>
+    <p class="dash-lede">In <span id="geoName">Oklahoma and Missouri</span>, <b id="t-black">—</b>% of 2024 births to Black mothers were preterm, compared with <b id="t-white">—</b>% for White mothers, a gap of <b id="t-gap">—</b> percentage points.</p>
+    </div>
+  </div>
+  <div class="wrap dash">
+<div class="bar">
+    <label for="geo">Showing</label>
+    <select id="geo" aria-label="State or state group"></select>
+  </div>
+
+  <section>
+    <h2>Preterm birth, 2024</h2>
+    <p class="note">Preterm means born before 37 completed weeks. Change compares 2024 with the 2016–2020 average for the same states.</p>
+    <div class="cards">
+      <div class="card k0"><span class="label">Black mothers</span><span class="big"><span id="c-black">—</span>%</span><span class="delta"><span id="d-black">—</span> pts vs. 2016–2020</span></div>
+      <div class="card k1"><span class="label">White mothers</span><span class="big"><span id="c-white">—</span>%</span><span class="delta"><span id="d-white">—</span> pts vs. 2016–2020</span></div>
+      <div class="card k2"><span class="label">Black–White gap</span><span class="big"><span id="c-gap">—</span> pts</span><span class="delta"><span id="d-gap">—</span> pts vs. 2016–2020</span></div>
+    </div>
+  </section>
+
+  <div class="grid2">
+    <section class="panel">
+      <h2>Preterm birth by year and race</h2>
+      <p class="sub">Percent of singleton births. 2021 (shaded) is the transition year.</p>
+      <div class="legend"><span><span class="sw sw0"></span>Black mothers</span><span><span class="sw sw1"></span>White mothers</span></div>
+      <div class="chart" id="trend"></div>
+    </section>
+    <section class="panel">
+      <h2>Black–White preterm gap, expansion vs. comparison states</h2>
+      <p class="sub">Black preterm % minus White preterm %, percentage points.</p>
+      <div class="legend"><span><span class="sw sw0"></span>Oklahoma + Missouri</span><span><span class="sw sw1"></span>Comparison states</span></div>
+      <div class="chart" id="gapchart"></div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>Same coverage, different care</h2>
+    <p class="sub">First-trimester prenatal care by source of payment and race, Oklahoma and Missouri, percent of births.</p>
+    <div class="callout">
+      <span class="big"><span id="eq-gap">—</span> pts</span>
+      <span class="note">gap between Black and White mothers whose deliveries Medicaid paid for, 2022–2024, up from <span id="eq-gap0">—</span> pts before expansion.</span>
+    </div>
+    <div class="legend"><span><span class="sw sw0"></span>Black mothers</span><span><span class="sw sw1"></span>White mothers</span></div>
+    <div class="chart" id="equitychart"></div>
+  </section>
+
+  <section class="panel">
+    <h2>What changed after expansion, relative to comparison states</h2>
+    <p class="sub">Difference-in-differences odds ratios with 95% confidence intervals. Right of 1: the outcome became more common in Oklahoma and Missouri. A line crossing 1 is not statistically significant.</p>
+    <div class="legend"><span><span class="sw sw0"></span>Black mothers</span><span><span class="sw sw1"></span>White mothers</span></div>
+    <div class="chart tall" id="forest"></div>
+    <div class="tablewrap" style="margin-top:14px">
+      <table>
+        <thead><tr><th>Outcome</th><th class="l">Race</th><th>OK+MO before</th><th>OK+MO after</th><th>Comparison before</th><th>Comparison after</th><th>Relative change (pts)</th><th>Odds ratio</th><th>p</th></tr></thead>
+        <tbody id="didrows"></tbody>
+      </table>
+    </div>
+    <p class="note">Before = 2016–2020, after = 2022–2024, percent of births. Bold rows are statistically significant (p &lt; .05). Binomial regression with state and year fixed effects.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Preterm birth by state, 2024</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>State</th><th class="l">Group</th><th>Black %</th><th>White %</th><th>Gap (pts)</th><th>Births</th></tr></thead>
+        <tbody id="staterows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details>
+    <summary>About this data</summary>
+    <ul>
+      <li>Source: CDC WONDER Natality, 2016–2024 (expanded), singleton births to non-Hispanic Black and White mothers with a known obstetric estimate of gestational age.</li>
+      <li>CDC suppresses cells under 10 births. Suppressed cells are counted as zero, so a preterm percentage can be understated by at most about 0.4 points (Kansas, Black mothers, 2024).</li>
+      <li>Trends by state are descriptive and do not on their own show that expansion caused a change; the difference-in-differences section gives the formal estimates.</li>
+      <li>Prenatal care, payer and hypertension figures are pooled results from the capstone report (Tables 4.2–4.4).</li>
+    </ul>
+  </details>
+
+  <p class="credit">Jennifer Gideon · M.S. Health Data Analytics capstone, University of North Texas, 2026 · Data: CDC WONDER Natality</p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>IVYPulse. Dashboards and research by Jennifer Gideon.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('theme-toggle');
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function current() {
+    var t = root.getAttribute('data-theme');
+    if (t === 'dark' || t === 'light') return t;
+    return mq && mq.matches ? 'dark' : 'light';
+  }
+  function label() { btn.textContent = current() === 'dark' ? 'Light theme' : 'Dark theme'; }
+  btn.addEventListener('click', function () {
+    var next = current() === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('ivypulse-theme', next); } catch (e) {}
+    label();
+  });
+  if (mq && mq.addEventListener) mq.addEventListener('change', label);
+  label();
+})();
+</script>
+<script>
+const DATA = {"preterm":[{"state":"Alabama","group":"Comparison","year":2016,"race":"Black","p":2208,"n":16917},{"state":"Alabama","group":"Comparison","year":2016,"race":"White","p":2791,"n":33568},{"state":"Alabama","group":"Comparison","year":2017,"race":"Black","p":2262,"n":17147},{"state":"Alabama","group":"Comparison","year":2017,"race":"White","p":2831,"n":33138},{"state":"Alabama","group":"Comparison","year":2018,"race":"Black","p":2350,"n":16802},{"state":"Alabama","group":"Comparison","year":2018,"race":"White","p":2904,"n":32604},{"state":"Alabama","group":"Comparison","year":2019,"race":"Black","p":2420,"n":17381},{"state":"Alabama","group":"Comparison","year":2019,"race":"White","p":2898,"n":32281},{"state":"Alabama","group":"Comparison","year":2020,"race":"Black","p":2411,"n":16935},{"state":"Alabama","group":"Comparison","year":2020,"race":"White","p":2856,"n":31472},{"state":"Alabama","group":"Comparison","year":2021,"race":"Black","p":2239,"n":15754},{"state":"Alabama","group":"Comparison","year":2021,"race":"White","p":3103,"n":32568},{"state":"Alabama","group":"Comparison","year":2022,"race":"Black","p":2239,"n":15379},{"state":"Alabama","group":"Comparison","year":2022,"race":"White","p":3065,"n":32512},{"state":"Alabama","group":"Comparison","year":2023,"race":"Black","p":2135,"n":14878},{"state":"Alabama","group":"Comparison","year":2023,"race":"White","p":3151,"n":32147},{"state":"Alabama","group":"Comparison","year":2024,"race":"Black","p":2118,"n":14044},{"state":"Alabama","group":"Comparison","year":2024,"race":"White","p":3002,"n":32110},{"state":"Florida","group":"Comparison","year":2016,"race":"Black","p":5617,"n":47117},{"state":"Florida","group":"Comparison","year":2016,"race":"White","p":7061,"n":96032},{"state":"Florida","group":"Comparison","year":2017,"race":"Black","p":5716,"n":47458},{"state":"Florida","group":"Comparison","year":2017,"race":"White","p":6829,"n":92905},{"state":"Florida","group":"Comparison","year":2018,"race":"Black","p":5599,"n":46362},{"state":"Florida","group":"Comparison","year":2018,"race":"White","p":6859,"n":92589},{"state":"Florida","group":"Comparison","year":2019,"race":"Black","p":5777,"n":45915},{"state":"Florida","group":"Comparison","year":2019,"race":"White","p":6888,"n":90623},{"state":"Florida","group":"Comparison","year":2020,"race":"Black","p":5622,"n":43839},{"state":"Florida","group":"Comparison","year":2020,"race":"White","p":6504,"n":85217},{"state":"Florida","group":"Comparison","year":2021,"race":"Black","p":5660,"n":43916},{"state":"Florida","group":"Comparison","year":2021,"race":"White","p":7105,"n":88275},{"state":"Florida","group":"Comparison","year":2022,"race":"Black","p":5816,"n":45715},{"state":"Florida","group":"Comparison","year":2022,"race":"White","p":6945,"n":88959},{"state":"Florida","group":"Comparison","year":2023,"race":"Black","p":5433,"n":43114},{"state":"Florida","group":"Comparison","year":2023,"race":"White","p":6944,"n":87306},{"state":"Florida","group":"Comparison","year":2024,"race":"Black","p":5379,"n":40705},{"state":"Florida","group":"Comparison","year":2024,"race":"White","p":6847,"n":86932},{"state":"Kansas","group":"Comparison","year":2016,"race":"Black","p":269,"n":2427},{"state":"Kansas","group":"Comparison","year":2016,"race":"White","p":1858,"n":26072},{"state":"Kansas","group":"Comparison","year":2017,"race":"Black","p":278,"n":2412},{"state":"Kansas","group":"Comparison","year":2017,"race":"White","p":1767,"n":24678},{"state":"Kansas","group":"Comparison","year":2018,"race":"Black","p":260,"n":2449},{"state":"Kansas","group":"Comparison","year":2018,"race":"White","p":1786,"n":24467},{"state":"Kansas","group":"Comparison","year":2019,"race":"Black","p":281,"n":2329},{"state":"Kansas","group":"Comparison","year":2019,"race":"White","p":1853,"n":23774},{"state":"Kansas","group":"Comparison","year":2020,"race":"Black","p":243,"n":2284},{"state":"Kansas","group":"Comparison","year":2020,"race":"White","p":1768,"n":22909},{"state":"Kansas","group":"Comparison","year":2021,"race":"Black","p":267,"n":2216},{"state":"Kansas","group":"Comparison","year":2021,"race":"White","p":1767,"n":23223},{"state":"Kansas","group":"Comparison","year":2022,"race":"Black","p":267,"n":2104},{"state":"Kansas","group":"Comparison","year":2022,"race":"White","p":1861,"n":22863},{"state":"Kansas","group":"Comparison","year":2023,"race":"Black","p":254,"n":2085},{"state":"Kansas","group":"Comparison","year":2023,"race":"White","p":1848,"n":22282},{"state":"Kansas","group":"Comparison","year":2024,"race":"Black","p":254,"n":1987},{"state":"Kansas","group":"Comparison","year":2024,"race":"White","p":1768,"n":21801},{"state":"Mississippi","group":"Comparison","year":2016,"race":"Black","p":2215,"n":15301},{"state":"Mississippi","group":"Comparison","year":2016,"race":"White","p":1794,"n":18757},{"state":"Mississippi","group":"Comparison","year":2017,"race":"Black","p":2137,"n":15434},{"state":"Mississippi","group":"Comparison","year":2017,"race":"White","p":1746,"n":18046},{"state":"Mississippi","group":"Comparison","year":2018,"race":"Black","p":2268,"n":15150},{"state":"Mississippi","group":"Comparison","year":2018,"race":"White","p":1798,"n":17976},{"state":"Mississippi","group":"Comparison","year":2019,"race":"Black","p":2294,"n":14992},{"state":"Mississippi","group":"Comparison","year":2019,"race":"White","p":1847,"n":17639},{"state":"Mississippi","group":"Comparison","year":2020,"race":"Black","p":2151,"n":14569},{"state":"Mississippi","group":"Comparison","year":2020,"race":"White","p":1750,"n":17084},{"state":"Mississippi","group":"Comparison","year":2021,"race":"Black","p":2137,"n":13947},{"state":"Mississippi","group":"Comparison","year":2021,"race":"White","p":1867,"n":17229},{"state":"Mississippi","group":"Comparison","year":2022,"race":"Black","p":2115,"n":13453},{"state":"Mississippi","group":"Comparison","year":2022,"race":"White","p":1804,"n":17094},{"state":"Mississippi","group":"Comparison","year":2023,"race":"Black","p":2078,"n":13270},{"state":"Mississippi","group":"Comparison","year":2023,"race":"White","p":1776,"n":16776},{"state":"Mississippi","group":"Comparison","year":2024,"race":"Black","p":1987,"n":12234},{"state":"Mississippi","group":"Comparison","year":2024,"race":"White","p":1777,"n":16659},{"state":"Missouri","group":"Expansion","year":2016,"race":"Black","p":1181,"n":9993},{"state":"Missouri","group":"Expansion","year":2016,"race":"White","p":3969,"n":53356},{"state":"Missouri","group":"Expansion","year":2017,"race":"Black","p":1262,"n":10022},{"state":"Missouri","group":"Expansion","year":2017,"race":"White","p":3959,"n":51721},{"state":"Missouri","group":"Expansion","year":2018,"race":"Black","p":1237,"n":10070},{"state":"Missouri","group":"Expansion","year":2018,"race":"White","p":4007,"n":51741},{"state":"Missouri","group":"Expansion","year":2019,"race":"Black","p":1334,"n":10080},{"state":"Missouri","group":"Expansion","year":2019,"race":"White","p":4042,"n":50614},{"state":"Missouri","group":"Expansion","year":2020,"race":"Black","p":1249,"n":9725},{"state":"Missouri","group":"Expansion","year":2020,"race":"White","p":4090,"n":48444},{"state":"Missouri","group":"Expansion","year":2021,"race":"Black","p":1187,"n":9014},{"state":"Missouri","group":"Expansion","year":2021,"race":"White","p":4199,"n":48986},{"state":"Missouri","group":"Expansion","year":2022,"race":"Black","p":1106,"n":8663},{"state":"Missouri","group":"Expansion","year":2022,"race":"White","p":4120,"n":48132},{"state":"Missouri","group":"Expansion","year":2023,"race":"Black","p":1080,"n":8099},{"state":"Missouri","group":"Expansion","year":2023,"race":"White","p":3970,"n":46876},{"state":"Missouri","group":"Expansion","year":2024,"race":"Black","p":999,"n":7854},{"state":"Missouri","group":"Expansion","year":2024,"race":"White","p":4024,"n":47130},{"state":"Oklahoma","group":"Expansion","year":2016,"race":"Black","p":540,"n":4219},{"state":"Oklahoma","group":"Expansion","year":2016,"race":"White","p":2436,"n":29435},{"state":"Oklahoma","group":"Expansion","year":2017,"race":"Black","p":499,"n":3958},{"state":"Oklahoma","group":"Expansion","year":2017,"race":"White","p":2505,"n":28004},{"state":"Oklahoma","group":"Expansion","year":2018,"race":"Black","p":504,"n":3914},{"state":"Oklahoma","group":"Expansion","year":2018,"race":"White","p":2435,"n":27396},{"state":"Oklahoma","group":"Expansion","year":2019,"race":"Black","p":538,"n":3909},{"state":"Oklahoma","group":"Expansion","year":2019,"race":"White","p":2353,"n":26509},{"state":"Oklahoma","group":"Expansion","year":2020,"race":"Black","p":520,"n":3750},{"state":"Oklahoma","group":"Expansion","year":2020,"race":"White","p":2239,"n":25391},{"state":"Oklahoma","group":"Expansion","year":2021,"race":"Black","p":504,"n":3650},{"state":"Oklahoma","group":"Expansion","year":2021,"race":"White","p":2433,"n":25559},{"state":"Oklahoma","group":"Expansion","year":2022,"race":"Black","p":482,"n":3499},{"state":"Oklahoma","group":"Expansion","year":2022,"race":"White","p":2212,"n":25352},{"state":"Oklahoma","group":"Expansion","year":2023,"race":"Black","p":447,"n":3520},{"state":"Oklahoma","group":"Expansion","year":2023,"race":"White","p":2182,"n":24657},{"state":"Oklahoma","group":"Expansion","year":2024,"race":"Black","p":412,"n":3237},{"state":"Oklahoma","group":"Expansion","year":2024,"race":"White","p":2150,"n":24268},{"state":"South Carolina","group":"Comparison","year":2016,"race":"Black","p":2003,"n":15852},{"state":"South Carolina","group":"Comparison","year":2016,"race":"White","p":2399,"n":31672},{"state":"South Carolina","group":"Comparison","year":2017,"race":"Black","p":2043,"n":16189},{"state":"South Carolina","group":"Comparison","year":2017,"race":"White","p":2401,"n":31130},{"state":"South Carolina","group":"Comparison","year":2018,"race":"Black","p":2080,"n":16011},{"state":"South Carolina","group":"Comparison","year":2018,"race":"White","p":2457,"n":30852},{"state":"South Carolina","group":"Comparison","year":2019,"race":"Black","p":2083,"n":16134},{"state":"South Carolina","group":"Comparison","year":2019,"race":"White","p":2435,"n":30568},{"state":"South Carolina","group":"Comparison","year":2020,"race":"Black","p":2094,"n":15606},{"state":"South Carolina","group":"Comparison","year":2020,"race":"White","p":2397,"n":29413},{"state":"South Carolina","group":"Comparison","year":2021,"race":"Black","p":2079,"n":15377},{"state":"South Carolina","group":"Comparison","year":2021,"race":"White","p":2662,"n":30807},{"state":"South Carolina","group":"Comparison","year":2022,"race":"Black","p":1978,"n":14649},{"state":"South Carolina","group":"Comparison","year":2022,"race":"White","p":2539,"n":31240},{"state":"South Carolina","group":"Comparison","year":2023,"race":"Black","p":1896,"n":14092},{"state":"South Carolina","group":"Comparison","year":2023,"race":"White","p":2570,"n":30974},{"state":"South Carolina","group":"Comparison","year":2024,"race":"Black","p":1911,"n":13717},{"state":"South Carolina","group":"Comparison","year":2024,"race":"White","p":2666,"n":31383},{"state":"Tennessee","group":"Comparison","year":2016,"race":"Black","p":1977,"n":15143},{"state":"Tennessee","group":"Comparison","year":2016,"race":"White","p":4414,"n":51808},{"state":"Tennessee","group":"Comparison","year":2017,"race":"Black","p":1898,"n":15304},{"state":"Tennessee","group":"Comparison","year":2017,"race":"White","p":4428,"n":51945},{"state":"Tennessee","group":"Comparison","year":2018,"race":"Black","p":1896,"n":15172},{"state":"Tennessee","group":"Comparison","year":2018,"race":"White","p":4317,"n":51420},{"state":"Tennessee","group":"Comparison","year":2019,"race":"Black","p":1898,"n":15296},{"state":"Tennessee","group":"Comparison","year":2019,"race":"White","p":4369,"n":50488},{"state":"Tennessee","group":"Comparison","year":2020,"race":"Black","p":1840,"n":14750},{"state":"Tennessee","group":"Comparison","year":2020,"race":"White","p":4074,"n":49017},{"state":"Tennessee","group":"Comparison","year":2021,"race":"Black","p":1905,"n":14578},{"state":"Tennessee","group":"Comparison","year":2021,"race":"White","p":4462,"n":51598},{"state":"Tennessee","group":"Comparison","year":2022,"race":"Black","p":1783,"n":13874},{"state":"Tennessee","group":"Comparison","year":2022,"race":"White","p":4421,"n":51129},{"state":"Tennessee","group":"Comparison","year":2023,"race":"Black","p":1803,"n":13763},{"state":"Tennessee","group":"Comparison","year":2023,"race":"White","p":4457,"n":51134},{"state":"Tennessee","group":"Comparison","year":2024,"race":"Black","p":1638,"n":12433},{"state":"Tennessee","group":"Comparison","year":2024,"race":"White","p":4483,"n":51568},{"state":"Texas","group":"Comparison","year":2016,"race":"Black","p":5207,"n":46338},{"state":"Texas","group":"Comparison","year":2016,"race":"White","p":9463,"n":128874},{"state":"Texas","group":"Comparison","year":2017,"race":"Black","p":5374,"n":46031},{"state":"Texas","group":"Comparison","year":2017,"race":"White","p":9002,"n":122613},{"state":"Texas","group":"Comparison","year":2018,"race":"Black","p":5626,"n":45974},{"state":"Texas","group":"Comparison","year":2018,"race":"White","p":9160,"n":120915},{"state":"Texas","group":"Comparison","year":2019,"race":"Black","p":5729,"n":45316},{"state":"Texas","group":"Comparison","year":2019,"race":"White","p":9427,"n":120155},{"state":"Texas","group":"Comparison","year":2020,"race":"Black","p":5470,"n":44686},{"state":"Texas","group":"Comparison","year":2020,"race":"White","p":8846,"n":116307},{"state":"Texas","group":"Comparison","year":2021,"race":"Black","p":5659,"n":44407},{"state":"Texas","group":"Comparison","year":2021,"race":"White","p":9750,"n":119250},{"state":"Texas","group":"Comparison","year":2022,"race":"Black","p":5777,"n":45712},{"state":"Texas","group":"Comparison","year":2022,"race":"White","p":9535,"n":117815},{"state":"Texas","group":"Comparison","year":2023,"race":"Black","p":5573,"n":45071},{"state":"Texas","group":"Comparison","year":2023,"race":"White","p":9262,"n":115476},{"state":"Texas","group":"Comparison","year":2024,"race":"Black","p":5353,"n":42726},{"state":"Texas","group":"Comparison","year":2024,"race":"White","p":9359,"n":114820}],"outcomes":[{"outcome":"Medicaid-paid delivery","race":"Black","expansion_before":68.5,"expansion_after":66.7,"comparison_before":67.8,"comparison_after":63.8,"did_points":2.2,"odds_ratio":1.09,"ci_low":0.93,"ci_high":1.28,"p_value":0.28,"placebo_p":0.33},{"outcome":"Medicaid-paid delivery","race":"White","expansion_before":35.3,"expansion_after":34.7,"comparison_before":35.2,"comparison_after":29.8,"did_points":4.7,"odds_ratio":1.25,"ci_low":1.17,"ci_high":1.35,"p_value":0.001,"placebo_p":0.08},{"outcome":"Self-pay delivery","race":"Black","expansion_before":2.0,"expansion_after":1.8,"comparison_before":4.1,"comparison_after":3.2,"did_points":0.7,"odds_ratio":1.2,"ci_low":0.77,"ci_high":1.85,"p_value":0.42,"placebo_p":0.64},{"outcome":"Self-pay delivery","race":"White","expansion_before":3.5,"expansion_after":4.8,"comparison_before":3.8,"comparison_after":4.7,"did_points":0.3,"odds_ratio":1.09,"ci_low":0.99,"ci_high":1.19,"p_value":0.08,"placebo_p":0.53},{"outcome":"First-trimester prenatal care","race":"Black","expansion_before":62.8,"expansion_after":63.3,"comparison_before":64.6,"comparison_after":62.3,"did_points":2.8,"odds_ratio":1.12,"ci_low":0.92,"ci_high":1.37,"p_value":0.27,"placebo_p":0.67},{"outcome":"First-trimester prenatal care","race":"White","expansion_before":79.5,"expansion_after":80.6,"comparison_before":78.6,"comparison_after":78.3,"did_points":1.4,"odds_ratio":1.09,"ci_low":0.99,"ci_high":1.2,"p_value":0.09,"placebo_p":0.5},{"outcome":"Late or no prenatal care","race":"Black","expansion_before":10.8,"expansion_after":11.0,"comparison_before":10.7,"comparison_after":12.0,"did_points":-1.2,"odds_ratio":0.9,"ci_low":0.69,"ci_high":1.18,"p_value":0.45,"placebo_p":0.58},{"outcome":"Late or no prenatal care","race":"White","expansion_before":5.1,"expansion_after":4.7,"comparison_before":5.9,"comparison_after":6.1,"did_points":-0.6,"odds_ratio":0.89,"ci_low":0.8,"ci_high":0.99,"p_value":0.03,"placebo_p":0.39},{"outcome":"Gestational hypertension","race":"Black","expansion_before":9.0,"expansion_after":12.4,"comparison_before":8.1,"comparison_after":10.8,"did_points":0.7,"odds_ratio":1.05,"ci_low":0.92,"ci_high":1.2,"p_value":0.49,"placebo_p":0.36},{"outcome":"Gestational hypertension","race":"White","expansion_before":7.7,"expansion_after":10.7,"comparison_before":7.6,"comparison_after":10.4,"did_points":0.1,"odds_ratio":1.0,"ci_low":0.94,"ci_high":1.07,"p_value":0.91,"placebo_p":0.92},{"outcome":"Preterm birth","race":"Black","expansion_before":12.7,"expansion_after":13.0,"comparison_before":12.7,"comparison_after":13.3,"did_points":-0.4,"odds_ratio":0.96,"ci_low":0.92,"ci_high":1.01,"p_value":0.13,"placebo_p":0.14},{"outcome":"Preterm birth","race":"White","expansion_before":8.2,"expansion_after":8.6,"comparison_before":7.9,"comparison_after":8.4,"did_points":-0.0,"odds_ratio":0.99,"ci_low":0.97,"ci_high":1.02,"p_value":0.7,"placebo_p":0.83}],"equity":[{"payer":"Medicaid","period":"2016\u20132020","black":57.7,"white":68.6,"gap":10.9},{"payer":"Medicaid","period":"2022\u20132024","black":58.3,"white":73.1,"gap":14.8},{"payer":"Private insurance","period":"2016\u20132020","black":76.2,"white":87.9,"gap":11.7},{"payer":"Private insurance","period":"2022\u20132024","black":74.3,"white":87.1,"gap":12.9}]};
+const GEOS = ['Expansion states', 'Comparison states', 'All nine states'];
+let geo = 'Expansion states';
+const fmt1 = d3.format('.1f');
+const signed = (x) => (x > 0 ? '+' : x < 0 ? '−' : '') + fmt1(Math.abs(x));
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const COL = () => [css('--s0'), css('--s1')];
+const inGeo = (r) => geo === 'Expansion states' ? r.group === 'Expansion' : geo === 'Comparison states' ? r.group === 'Comparison' : geo === 'All nine states' ? true : r.state === geo;
+const pct = (rows) => { const n = d3.sum(rows, (r) => r.n); return n ? 100 * d3.sum(rows, (r) => r.p) / n : NaN; };
+const $ = (id) => document.getElementById(id);
+
+function tip(el) {
+  const t = document.createElement('div'); t.className = 'tip'; t.hidden = true; el.appendChild(t);
+  return {
+    show(ev, lines) {
+      t.replaceChildren(...lines.map((l, i) => { const d = document.createElement('div'); d.textContent = l; if (!i) d.style.fontWeight = 600; return d; }));
+      t.hidden = false;
+      const b = el.getBoundingClientRect();
+      let x = ev.clientX - b.left + 12; if (x + t.offsetWidth > b.width) x = ev.clientX - b.left - t.offsetWidth - 12;
+      t.style.left = Math.max(0, x) + 'px'; t.style.top = (ev.clientY - b.top + 12) + 'px';
+    },
+    hide() { t.hidden = true; },
+  };
+}
+
+function headline() {
+  const rows = DATA.preterm.filter(inGeo);
+  const get = (race, y0, y1) => pct(rows.filter((r) => r.race === race && r.year >= y0 && r.year <= y1));
+  const b = [get('Black', 2024, 2024), get('Black', 2016, 2020)], w = [get('White', 2024, 2024), get('White', 2016, 2020)];
+  const vals = { black: b, white: w, gap: [b[0] - w[0], b[1] - w[1]] };
+  for (const k of ['black', 'white', 'gap']) {
+    $('t-' + k).textContent = fmt1(vals[k][0]); $('c-' + k).textContent = fmt1(vals[k][0]);
+    const ch = Math.round((vals[k][0] - vals[k][1]) * 10) / 10, d = $('d-' + k);
+    d.textContent = signed(ch); d.className = ch < 0 ? 'good' : ch > 0 ? 'badc' : '';
+  }
+  $('geoName').textContent = geo === 'Expansion states' ? 'Oklahoma and Missouri' : geo === 'Comparison states' ? 'the comparison states' : geo === 'All nine states' ? 'all nine states' : geo;
+}
+
+function lineChart(el, rows, key, keys, names, unit, aria) {
+  el.replaceChildren();
+  const W = el.clientWidth || 600, H = 280, m = { t: 10, r: 14, b: 26, l: 40 }, C = COL();
+  const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', aria);
+  const x = d3.scaleLinear().domain([2016, 2024]).range([m.l, W - m.r]);
+  const ext = d3.extent(rows, (d) => d.v), pad = (ext[1] - ext[0]) * 0.15 || 1;
+  const y = d3.scaleLinear().domain([ext[0] - pad, ext[1] + pad]).nice().range([H - m.b, m.t]);
+  svg.append('rect').attr('x', x(2020.5)).attr('width', x(2021.5) - x(2020.5)).attr('y', m.t).attr('height', H - m.b - m.t).style('fill', css('--shade'));
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 420 ? 5 : 9).tickFormat(d3.format('d')).tickSizeOuter(0));
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(fmt1)).call((g) => g.select('.domain').remove()).call((g) => g.selectAll('.tick line').style('stroke', css('--grid')));
+  keys.forEach((k, i) => {
+    const s = rows.filter((d) => d[key] === k);
+    svg.append('path').datum(s).attr('fill', 'none').style('stroke', C[i]).attr('stroke-width', 2.5).attr('d', d3.line().x((d) => x(d.year)).y((d) => y(d.v)));
+    svg.append('g').selectAll('circle').data(s).join('circle').attr('cx', (d) => x(d.year)).attr('cy', (d) => y(d.v)).attr('r', 3.5).style('fill', C[i]);
+  });
+  const t = tip(el);
+  const hover = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', css('--muted')).style('opacity', 0);
+  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.b - m.t).style('fill', 'transparent')
+    .on('pointermove', (ev) => {
+      const yr = Math.max(2016, Math.min(2024, Math.round(x.invert(d3.pointer(ev)[0]))));
+      hover.attr('x1', x(yr)).attr('x2', x(yr)).style('opacity', 0.5);
+      t.show(ev, [String(yr), ...keys.map((k, i) => { const d = rows.find((r) => r[key] === k && r.year === yr); return `${names[i]}: ${d ? fmt1(d.v) : '—'}${unit}`; })]);
+    })
+    .on('pointerleave', () => { hover.style('opacity', 0); t.hide(); });
+  el.prepend(svg.node());
+}
+
+function trend() {
+  const rows = [];
+  for (const race of ['Black', 'White']) for (let y = 2016; y <= 2024; y++) rows.push({ year: y, race, v: pct(DATA.preterm.filter((r) => inGeo(r) && r.race === race && r.year === y)) });
+  lineChart($('trend'), rows, 'race', ['Black', 'White'], ['Black', 'White'], '%', `Preterm birth by year for Black and White mothers, ${geo}`);
+}
+
+function gapchart() {
+  const rows = [];
+  for (const group of ['Expansion', 'Comparison']) for (let y = 2016; y <= 2024; y++) {
+    const p = (race) => pct(DATA.preterm.filter((r) => r.group === group && r.race === race && r.year === y));
+    rows.push({ year: y, group, v: p('Black') - p('White') });
+  }
+  lineChart($('gapchart'), rows, 'group', ['Expansion', 'Comparison'], ['OK + MO', 'Comparison'], ' pts', 'Black minus White preterm birth gap by year, expansion versus comparison states');
+}
+
+function equity() {
+  const el = $('equitychart'); el.replaceChildren();
+  const g = (p) => DATA.equity.find((r) => r.payer === 'Medicaid' && r.period === p).gap;
+  $('eq-gap').textContent = fmt1(g('2022–2024')); $('eq-gap0').textContent = fmt1(g('2016–2020'));
+  const rows = DATA.equity.map((r) => ({ ...r, cat: `${r.payer === 'Private insurance' ? 'Private' : r.payer} ${r.period}` }));
+  const W = el.clientWidth || 600, H = 290, m = { t: 22, r: 8, b: 40, l: 8 }, C = COL();
+  const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'First-trimester prenatal care by payer, period and race');
+  const x0 = d3.scaleBand().domain(rows.map((r) => r.cat)).range([m.l, W - m.r]).paddingInner(0.25).paddingOuter(0.05);
+  const x1 = d3.scaleBand().domain(['black', 'white']).range([0, x0.bandwidth()]).padding(0.08);
+  const y = d3.scaleLinear().domain([0, 100]).range([H - m.b, m.t]);
+  const t = tip(el);
+  const grp = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (r) => `translate(${x0(r.cat)},0)`);
+  ['black', 'white'].forEach((k, i) => {
+    grp.append('rect').attr('x', x1(k)).attr('width', x1.bandwidth()).attr('y', (r) => y(r[k])).attr('height', (r) => y(0) - y(r[k])).attr('rx', 2).style('fill', C[i])
+      .on('pointermove', (ev, r) => t.show(ev, [`${r.payer}, ${r.period}`, `Black: ${fmt1(r.black)}%`, `White: ${fmt1(r.white)}%`])).on('pointerleave', () => t.hide());
+    grp.append('text').attr('x', x1(k) + x1.bandwidth() / 2).attr('y', (r) => y(r[k]) - 5).attr('text-anchor', 'middle').text((r) => fmt1(r[k])).style('fill', css('--fg'));
+  });
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x0).tickSize(0).tickFormat(() => '')).call((a) => a.selectAll('.tick text').each(function (c) { const [p, per] = c.split(' '); const tx = d3.select(this).attr('dy', null).attr('y', 12); tx.append('tspan').attr('x', 0).attr('dy', '0.9em').text(p); tx.append('tspan').attr('x', 0).attr('dy', '1.2em').text(per); }));
+  el.prepend(svg.node());
+}
+
+function forest() {
+  const el = $('forest'); el.replaceChildren();
+  const rows = DATA.outcomes, outcomes = [...new Set(rows.map((r) => r.outcome))];
+  const W = el.clientWidth || 600, narrow = W < 520, H = 360, m = { t: 8, r: 16, b: 30, l: narrow ? 120 : 190 }, C = COL();
+  const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Difference-in-differences odds ratios with confidence intervals');
+  const x = d3.scaleLog().domain([0.65, 1.9]).range([m.l, W - m.r]);
+  const yb = d3.scaleBand().domain(outcomes).range([m.t, H - m.b]).padding(0.15);
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(narrow ? [0.7, 1, 1.5] : [0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.85]).tickFormat(d3.format('~g')).tickSize(-(H - m.b - m.t))).call((g) => g.select('.domain').remove()).call((g) => g.selectAll('.tick line').style('stroke', css('--grid')));
+  svg.append('line').attr('x1', x(1)).attr('x2', x(1)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', css('--muted')).attr('stroke-dasharray', '4 3').attr('stroke-width', 1.5);
+  svg.append('g').selectAll('text').data(outcomes).join('text').attr('x', m.l - 8).attr('y', (d) => yb(d) + yb.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end').style('fill', css('--fg')).style('font-size', narrow ? '10px' : '12px')
+    .text((d) => narrow ? d.replace('First-trimester prenatal care', '1st-trimester care').replace('Late or no prenatal care', 'Late/no care').replace('Gestational hypertension', 'Gest. hypertension') : d);
+  const t = tip(el);
+  ['Black', 'White'].forEach((race, i) => {
+    const off = i ? 0.68 : 0.32;
+    const g = svg.append('g').selectAll('g').data(rows.filter((r) => r.race === race)).join('g');
+    g.append('line').attr('x1', (r) => x(Math.max(0.65, r.ci_low))).attr('x2', (r) => x(Math.min(1.9, r.ci_high))).attr('y1', (r) => yb(r.outcome) + yb.bandwidth() * off).attr('y2', (r) => yb(r.outcome) + yb.bandwidth() * off).style('stroke', C[i]).attr('stroke-width', 2.5);
+    g.append('circle').attr('cx', (r) => x(r.odds_ratio)).attr('cy', (r) => yb(r.outcome) + yb.bandwidth() * off).attr('r', 5).style('fill', C[i])
+      .on('pointermove', (ev, r) => t.show(ev, [`${r.outcome}, ${race} mothers`, `OR ${d3.format('.2f')(r.odds_ratio)} [${d3.format('.2f')(r.ci_low)}, ${d3.format('.2f')(r.ci_high)}]`, `p ${r.p_value <= 0.001 ? '< .001' : '= ' + d3.format('.2f')(r.p_value).replace(/^0/, '')}`])).on('pointerleave', () => t.hide());
+  });
+  el.prepend(svg.node());
+}
+
+function tables() {
+  $('didrows').replaceChildren(...DATA.outcomes.map((r) => {
+    const tr = document.createElement('tr'); if (r.p_value < 0.05) tr.className = 'sig';
+    const p = r.p_value <= 0.001 ? '< .001' : d3.format('.2f')(r.p_value).replace(/^0/, '');
+    [r.outcome, r.race, fmt1(r.expansion_before), fmt1(r.expansion_after), fmt1(r.comparison_before), fmt1(r.comparison_after), signed(r.did_points), d3.format('.2f')(r.odds_ratio), p]
+      .forEach((v, i) => { const td = document.createElement('td'); td.textContent = v; if (i === 1) td.className = 'l'; tr.appendChild(td); });
+    return tr;
+  }));
+  const rows = DATA.preterm.filter((r) => r.year === 2024), states = [...new Set(rows.map((r) => r.state))];
+  const st = states.map((s) => { const b = rows.find((r) => r.state === s && r.race === 'Black'), w = rows.find((r) => r.state === s && r.race === 'White'); const pb = 100 * b.p / b.n, pw = 100 * w.p / w.n; return { s, g: b.group, pb, pw, gap: pb - pw, n: b.n + w.n }; })
+    .sort((a, z) => d3.ascending(a.g, z.g) || d3.ascending(a.s, z.s));
+  $('staterows').replaceChildren(...st.map((r) => {
+    const tr = document.createElement('tr');
+    [r.s, r.g, fmt1(r.pb), fmt1(r.pw), fmt1(r.gap), d3.format(',')(r.n)].forEach((v, i) => { const td = document.createElement('td'); td.textContent = v; if (i === 1) td.className = 'l'; tr.appendChild(td); });
+    return tr;
+  }));
+}
+
+const sel = $('geo');
+const states = [...new Set(DATA.preterm.map((r) => r.state))].sort();
+sel.replaceChildren(...GEOS.map((g) => new Option(g, g)), ...states.map((s) => new Option(s, s)));
+sel.value = geo;
+sel.onchange = () => { geo = sel.value; headline(); trend(); };
+
+function drawAll() { headline(); trend(); gapchart(); equity(); forest(); }
+drawAll(); tables();
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawAll, 150); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawAll);
+new MutationObserver(drawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+</script>
+</body>
+</html>
